@@ -5,7 +5,7 @@ namespace LogMonitor.Agent;
 
 class Program
 {
-    private static readonly string ApiUrl = "http://localhost:5000/api/logs";
+    private static readonly string ApiUrl = Environment.GetEnvironmentVariable("API_URL") ?? "http://localhost:5000/api/logs";
     private static readonly string LogFolder = "logs";
 
     static async Task Main(string[] args)

@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: logmonitor_db
+    environment:
+      POSTGRES_DB: log_monitor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d log_monitor"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: src/LogMonitor.API/Dockerfile
+    container_name: logmonitor_backend
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=db;Port=5432;Database=log_monitor;Username=postgres;Password=password;
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: logmonitor_frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+
+  agent:
+    build:
+      context: .
+      dockerfile: src/LogMonitor.Agent/Dockerfile
+    container_name: logmonitor_agent
+    environment:
+      - API_URL=http://backend:5000/api/logs
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

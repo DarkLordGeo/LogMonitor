@@ -25,13 +25,11 @@ public class DetectionService : IDetectionService
 
     public async Task AnalyzeLogAsync(LogEntry log)
     {
-        await Task.WhenAll(
-            CheckBruteForceAsync(log),
-            CheckDDoSAsync(log),
-            CheckOffHoursAsync(log),
-            CheckErrorSpikeAsync(log),
-            CheckPortScanAsync(log)
-        );
+        await CheckBruteForceAsync(log);
+        await CheckDDoSAsync(log);
+        await CheckOffHoursAsync(log);
+        await CheckErrorSpikeAsync(log);
+        await CheckPortScanAsync(log);
     }
 
     // წესი 1: Brute Force — 3+ failed login 5 წუთში
